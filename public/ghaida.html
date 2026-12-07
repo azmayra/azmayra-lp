@@ -817,11 +817,16 @@ footer{background:#080E0A;padding:36px 5vw 100px}
 <script>
 /* ===== CS ROTATOR ===== */
 var DEFAULT_SHIFTS=[
-  {label:"Shift Pagi",startHour:4,endHour:13,name:"Myra",wa:"6281288862334"},
-  {label:"Shift Malam",startHour:13,endHour:4,name:"Emma",wa:"628111113538"},
+  {label:"Shift Pagi",startHour:4,endHour:11,name:"Myra",wa:"6281288862334"},
+  {label:"Shift Malam",startHour:11,endHour:4,name:"Emma",wa:"628111113538"},
 ];
+function azHourWIB(){try{return +new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hour12:false,timeZone:'Asia/Jakarta'}).format(new Date())%24}catch(e){return new Date().getHours()}}
+/* Overlap 11:00-13:00 WIB: lead dibagi Emma 60% / Myra 40%, dipilih sekali per hari per pengunjung agar tidak berubah saat refresh */
+var _azOvPick;
+function azOverlap(list,h){if(h<11||h>=13)return null;var day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date()),pick=_azOvPick;if(!pick){try{var sv=JSON.parse(localStorage.getItem('az_cs_ov')||'null');if(sv&&sv.d===day)pick=sv.n}catch(e){}}if(!pick){pick=Math.random()<0.6?'Emma':'Myra';try{localStorage.setItem('az_cs_ov',JSON.stringify({d:day,n:pick}))}catch(e){}}_azOvPick=pick;for(var i=0;i<list.length;i++)if(list[i].name===pick)return list[i];return null}
+
 function loadShifts(){try{var s=localStorage.getItem("az_cs_ghaida");return s?JSON.parse(s):DEFAULT_SHIFTS;}catch(e){return DEFAULT_SHIFTS;}}
-function getCS(){var _d=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date());if(_d==='2026-11-20')return {label:'Shift Pagi',startHour:4,endHour:13,name:'Myra',wa:'6281288862334'};var sh=loadShifts(),h=new Date().getHours();for(var i=0;i<sh.length;i++){var s=sh[i];if(s.startHour<s.endHour){if(h>=s.startHour&&h<s.endHour)return s;}else{if(h>=s.startHour||h<s.endHour)return s;}}return sh[0];}
+function getCS(){var _d=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date());if(_d==='2026-11-20')return {label:'Shift Pagi',startHour:4,endHour:13,name:'Myra',wa:'6281288862334'};var sh=loadShifts(),h=azHourWIB();var ov=azOverlap(sh,h);if(ov)return ov;for(var i=0;i<sh.length;i++){var s=sh[i];if(s.startHour<s.endHour){if(h>=s.startHour&&h<s.endHour)return s;}else{if(h>=s.startHour||h<s.endHour)return s;}}return sh[0];}
 
 var selSzVarian="",selSzFinal="";
 function selSzV(btn,sz){document.querySelectorAll(".szb").forEach(function(b){b.classList.remove("active");});btn.classList.add("active");selSzVarian=sz;updWa();if(typeof fbq!=="undefined")fbq("track","InitiateCheckout",{content_name:"Ghaida Skirt "+sz});}
