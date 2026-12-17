@@ -808,13 +808,12 @@ footer{background:#080E0A;padding:36px 5vw 100px}
 </div>
 
 <script>
-/* ===== CS ROTATOR ===== */
-var DEFAULT_SHIFTS=[
-  {label:"Shift Pagi",startHour:4,endHour:13,name:"Myra",wa:"6281288862334"},
-  {label:"Shift Malam",startHour:13,endHour:4,name:"Emma",wa:"628111113538"},
-];
-function loadShifts(){try{var s=localStorage.getItem("az_cs_ghaida");return s?JSON.parse(s):DEFAULT_SHIFTS;}catch(e){return DEFAULT_SHIFTS;}}
-function getCS(){var sh=loadShifts(),h=new Date().getHours();for(var i=0;i<sh.length;i++){var s=sh[i];if(s.startHour<s.endHour){if(h>=s.startHour&&h<s.endHour)return s;}else{if(h>=s.startHour||h<s.endHour)return s;}}return sh[0];}
+/* ===== CS ROTATOR (jam WIB, sama seperti LP Sakeena) ===== */
+var SHIFTS=[{label:'Shift Pagi',start:4,end:11,name:'Myra',wa:'6281288862334'},{label:'Shift Siang-Malam',start:11,end:4,name:'Emma',wa:'628111113538'}];/* Overlap 11:00-13:00 WIB: lead dibagi Emma 60% / Myra 40%, dipilih sekali per hari per pengunjung */var _azOvPick;function azOverlap(list,h){if(h<11||h>=13)return null;var day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date()),pick=_azOvPick;if(!pick){try{var sv=JSON.parse(localStorage.getItem('az_cs_ov')||'null');if(sv&&sv.d===day)pick=sv.n}catch(e){}}if(!pick){pick=Math.random()<0.6?'Emma':'Myra';try{localStorage.setItem('az_cs_ov',JSON.stringify({d:day,n:pick}))}catch(e){}}_azOvPick=pick;for(var i=0;i<list.length;i++)if(list[i].name===pick)return list[i];return null}
+function hourWIB(){try{return +new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hour12:false,timeZone:'Asia/Jakarta'}).format(new Date())%24}catch(e){return new Date().getHours()}}
+function getCS(){var h=hourWIB();var ov=azOverlap(SHIFTS,h);if(ov)return ov;for(var i=0;i<SHIFTS.length;i++){var s=SHIFTS[i];if(s.start<s.end?(h>=s.start&&h<s.end):(h>=s.start||h<s.end))return s}return SHIFTS[0]}
+function loadShifts(){return SHIFTS.map(function(s){return{label:s.label,startHour:s.start,endHour:s.end,name:s.name,wa:s.wa}})}
+function reroutFooterWa(cs){document.querySelectorAll('a[href^="https://wa.me/6281288862334"],a[href^="https://wa.me/628111113538"]').forEach(function(a){if(!a.id)a.href=a.href.replace(/wa\.me\/\d+/,'wa.me/'+cs.wa)})}
 
 var selSzVarian="",selSzFinal="";
 function selSzV(btn,sz){document.querySelectorAll(".szb").forEach(function(b){b.classList.remove("active");});btn.classList.add("active");selSzVarian=sz;updWa();if(typeof fbq!=="undefined")fbq("track","InitiateCheckout",{content_name:"Ghaida Skirt "+sz});}
@@ -822,24 +821,18 @@ function selSzF(btn,sz){document.querySelectorAll(".szb").forEach(function(b){b.
 
 function updWa(){
   var cs=getCS(),sz=selSzFinal||selSzVarian||"";
-  var szt=sz?" (ukuran "+sz+")":"";
+  var det=sz?" (size "+sz+")":"";
+  var po="Halo Azmayra, saya mau ikut PO Ghaida Skirt"+det+". Boleh info detail & estimasi pengirimannya?";
   var msgs={
-    navWaBtn:    "Halo Azmayra! Saya mau tanya-tanya dulu tentang Ghaida Skirt 😊",
-    heroWaBtn:   "Halo Azmayra! Saya tertarik Ghaida Skirt"+szt+" (Rp199.000). Boleh info stok warna yang tersedia?",
-    solWaBtn:    "Halo Azmayra! Mau tanya tentang Ghaida Skirt — bisa bantu rekomendasiin warna yang cocok?",
-    varianWaBtn: "Halo Azmayra! Mau cek stok Ghaida Skirt"+szt+" (Rp199.000). Warna apa aja yang lagi ready?",
-    offer1WaBtn: "Halo Azmayra! Mau pesan Ghaida Skirt 1 pcs"+szt+" (Rp199.000). Stok warna apa aja?",
-    offer2WaBtn: "Halo Azmayra! Mau pesan Ghaida Skirt 2 pcs"+szt+" (Rp349.000). Bisa beda warna? Stok apa aja?",
-    offerWaBtn:  "Halo Azmayra! Mau order Ghaida Skirt"+szt+" (Rp199.000). Stok warna apa aja yang tersedia?",
-    finalWaBtn:  "Halo Azmayra! Mau order Ghaida Skirt"+szt+" (Rp199.000). Bisa bantu proses pesanannya?",
-    bundleWaBtn: "Halo Azmayra! Mau pesan Bundle Set Ghaida + Kama Shirt"+szt+" (Rp348.000). Boleh info stok warna & ukuran keduanya?",
-    floatWaBtn:  "Halo Azmayra! Saya mau tanya tentang Ghaida Skirt 😊",
-    stickyWaBtn: "Halo Azmayra! Mau pesan Ghaida Skirt"+szt+" (Rp199.000). Stok warna apa aja?",
+    navWaBtn:po, heroWaBtn:po, solWaBtn:po, varianWaBtn:po, offerWaBtn:po, finalWaBtn:po, floatWaBtn:po, stickyWaBtn:po, offer1WaBtn:po,
+    offer2WaBtn:"Halo Azmayra, saya mau ikut PO Ghaida Skirt 2 pcs"+det+". Boleh info detail & estimasi pengirimannya?",
+    bundleWaBtn:"Halo Azmayra, saya mau ikut PO Bundle Ghaida Skirt + Kama Shirt"+det+". Boleh info detail & estimasi pengirimannya?"
   };
   Object.keys(msgs).forEach(function(id){
     var el=document.getElementById(id);
     if(el)el.href="https://wa.me/"+cs.wa+"?text="+encodeURIComponent(msgs[id]);
   });
+  reroutFooterWa(cs);
 }
 
 /* ===== HERO SLIDESHOW ===== */

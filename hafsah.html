@@ -942,13 +942,12 @@ div[style*="netlify"] { display:none!important; }
 </div>
 
 <script>
-/* ===== CS ROTATOR ===== */
-const DEFAULT_SHIFTS=[
-  {label:'Shift Pagi',startHour:4,endHour:13,name:'Myra',wa:'6281288862334'},
-  {label:'Shift Siang-Malam',startHour:13,endHour:4,name:'Emma',wa:'628111113538'},
-];
-function loadShifts(){try{const s=localStorage.getItem('az_cs');return s?JSON.parse(s):DEFAULT_SHIFTS;}catch(e){return DEFAULT_SHIFTS;}}
-function getCS(){const sh=loadShifts(),h=new Date().getHours();for(const s of sh){if(s.startHour<s.endHour){if(h>=s.startHour&&h<s.endHour)return s;}else{if(h>=s.startHour||h<s.endHour)return s;}}return sh[0];}
+/* ===== CS ROTATOR (jam WIB, sama seperti LP Sakeena) ===== */
+var SHIFTS=[{label:'Shift Pagi',start:4,end:11,name:'Myra',wa:'6281288862334'},{label:'Shift Siang-Malam',start:11,end:4,name:'Emma',wa:'628111113538'}];/* Overlap 11:00-13:00 WIB: lead dibagi Emma 60% / Myra 40%, dipilih sekali per hari per pengunjung */var _azOvPick;function azOverlap(list,h){if(h<11||h>=13)return null;var day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date()),pick=_azOvPick;if(!pick){try{var sv=JSON.parse(localStorage.getItem('az_cs_ov')||'null');if(sv&&sv.d===day)pick=sv.n}catch(e){}}if(!pick){pick=Math.random()<0.6?'Emma':'Myra';try{localStorage.setItem('az_cs_ov',JSON.stringify({d:day,n:pick}))}catch(e){}}_azOvPick=pick;for(var i=0;i<list.length;i++)if(list[i].name===pick)return list[i];return null}
+function hourWIB(){try{return +new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hour12:false,timeZone:'Asia/Jakarta'}).format(new Date())%24}catch(e){return new Date().getHours()}}
+function getCS(){var h=hourWIB();var ov=azOverlap(SHIFTS,h);if(ov)return ov;for(var i=0;i<SHIFTS.length;i++){var s=SHIFTS[i];if(s.start<s.end?(h>=s.start&&h<s.end):(h>=s.start||h<s.end))return s}return SHIFTS[0]}
+function loadShifts(){return SHIFTS.map(function(s){return{label:s.label,startHour:s.start,endHour:s.end,name:s.name,wa:s.wa}})}
+function reroutFooterWa(cs){document.querySelectorAll('a[href^="https://wa.me/6281288862334"],a[href^="https://wa.me/628111113538"]').forEach(function(a){if(!a.id)a.href=a.href.replace(/wa\.me\/\d+/,'wa.me/'+cs.wa)})}
 function waLink(num,msg){return'https://wa.me/'+num.replace(/\D/g,'')+'?text='+encodeURIComponent(msg);}
 
 let selSzVarian='',selSzFinal='';
@@ -957,10 +956,10 @@ function selSzF(btn,sz){document.querySelectorAll('.fcsb').forEach(b=>b.classLis
 
 function updWa(){
   const cs=getCS(),sz=selSzFinal||selSzVarian||'';
-  const szt=(window.__clr?' warna '+window.__clr:'')+(sz?' ukuran '+sz:'');
-  const msg='Halo Azmayra, saya ingin pesan Hafsah Long Skirt'+szt+' (harga WA Rp229.000). Mohon info stok warna yang tersedia.';
+  const parts=[];if(window.__clr)parts.push('warna '+window.__clr);if(sz)parts.push('size '+sz);const det=parts.length?' ('+parts.join(' / ')+')':'';
+  const msg='Halo Azmayra, saya mau ikut PO Hafsah Long Skirt'+det+'. Boleh info detail & estimasi pengirimannya?';const bmsg='Halo Azmayra, saya mau ikut PO Bundle Hafsah Long Skirt + Kama Shirt'+det+'. Boleh info detail & estimasi pengirimannya?';
   const link=waLink(cs.wa,msg);
-  ['navWaBtn','heroWaBtn','solWaBtn','varianWaBtn','offerWaBtn','finalWaBtn','floatWaBtn','stickyWaBtn','compareWaBtn','offer1WaBtn','offer2WaBtn','bundleWaBtn'].forEach(id=>{const el=document.getElementById(id);if(el)el.href=link;});
+  ['navWaBtn','heroWaBtn','solWaBtn','varianWaBtn','offerWaBtn','finalWaBtn','floatWaBtn','stickyWaBtn','compareWaBtn','offer1WaBtn','offer2WaBtn','bundleWaBtn'].forEach(id=>{const el=document.getElementById(id);if(el)el.href=(id==='bundleWaBtn')?waLink(cs.wa,bmsg):link;});reroutFooterWa(cs);
 }
 
 /* ===== HERO SLIDESHOW ===== */
