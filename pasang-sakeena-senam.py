@@ -27,7 +27,8 @@ faq=re.search(r'<details[^>]*>\s*<summary>Bisa untuk olahraga\?.*?</details>\s*'
 if not faq: stop('FAQ olahraga tidak ditemukan')
 block=faq.group(0).replace('Bisa untuk olahraga?','Bisa untuk senam atau aerobik?')
 s=s[:faq.start()]+s[faq.end():]
-m=re.search(r'<details[^>]*>\s*<summary>Warna apa',s); if not m: stop('FAQ warna tidak ditemukan')
+m=re.search(r'<details[^>]*>\s*<summary>Warna apa',s)
+if not m: stop('FAQ warna tidak ditemukan')
 s=s[:m.start()]+block+s[m.start():]
 # tema Dusty Pink terang
 theme='''<style id="tema-senam">
